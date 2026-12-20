@@ -8,14 +8,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cek file
+        run: |
+          for f in settings.gradle.kts build.gradle.kts gradle.properties app/build.gradle.kts app/src/main/AndroidManifest.xml app/src/main/java/com/example/boostdeck/MainActivity.kt app/src/main/java/com/example/boostdeck/Shell.kt app/src/main/java/com/example/boostdeck/Features.kt; do
+            if [ ! -f "$f" ]; then
+              echo "::error::FILE HILANG ATAU SALAH PATH: $f"
+              exit 1
+            fi
+          done
+          grep -q "Memproses" app/src/main/java/com/example/boostdeck/MainActivity.kt || { echo "::error::MainActivity.kt KEPOTONG, paste ulang versi lengkap"; exit 1; }
+          grep -q "Kill Background" app/src/main/java/com/example/boostdeck/Features.kt || { echo "::error::Features.kt KEPOTONG, paste ulang"; exit 1; }
+          grep -q "fun run" app/src/main/java/com/example/boostdeck/Shell.kt || { echo "::error::Shell.kt KEPOTONG, paste ulang"; exit 1; }
+          echo "Semua file lengkap"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - run: gradle assembleDebug
+
+      - name: Build
+        run: gradle assembleDebug --stacktrace
+
       - uses: actions/upload-artifact@v4
         with:
           name: BoostDeck-debug
